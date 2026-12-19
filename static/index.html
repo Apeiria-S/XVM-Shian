@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>XVM Shian</title>
+    <link rel="stylesheet" href="css/xvm-dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <div id="app" class="app-shell" :class="{ 'is-dark': settings.darkTheme }">
+        <main class="dashboard">
+            <section class="battle-overview">
+                <div class="overview-main">
+                    <div class="eyebrow"><span class="eyebrow-line"></span> BATTLE OVERVIEW</div>
+                    <h1>{{ battleTitle }}</h1>
+                    <div class="battle-meta">
+                        <span>{{ battleMode }}</span>
+                        <span class="meta-divider"></span>
+                        <span>{{ battleSize }}</span>
+                        <span class="meta-divider"></span>
+                        <span>{{ battleTime }}</span>
+                    </div>
+                </div>
+                <div class="overview-side">
+                    <div class="team-summary friendly-summary">
+                        <span class="summary-label">味方 平均勝率</span>
+                        <strong>{{ averageWinRate(allies) }}</strong>
+                        <span class="summary-count">{{ allies.length }} 隻</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="team-summary enemy-summary">
+                        <span class="summary-label">敵 平均勝率</span>
+                        <strong>{{ averageWinRate(enemies) }}</strong>
+                        <span class="summary-count">{{ enemies.length }} 隻</span>
+                    </div>
+                    <div class="overview-tools">
+                        <div class="connection-state" :class="connectionClass">
+                            <span class="state-dot"></span>
+                            <span>{{ connectionLabel }}</span>
+                        </div>
+                        <button class="settings-button" type="button" @click="settingsOpen = !settingsOpen">
+                            <span class="settings-icon">⚙</span>
+                            <span>表示設定</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="load-status" v-if="isBattle">
+                    <div class="load-copy">
+                        <span>{{ loading ? 'プレイヤー情報を取得中' : '情報更新済み' }}</span>
+                        <span>{{ completed }}/{{ totalRows }} <em v-if="loadErrors">・失敗 {{ loadErrors }}</em></span>
+                    </div>
+                    <div class="progress-track">
+                        <span :style="{ width: progressPercent + '%' }"></span>
+                    </div>
+                </div>
+                <div class="demo-ribbon" v-if="demoMode">DEMO PREVIEW · サンプル表示</div>
+            </section>
+
+            <section class="settings-panel" v-if="settingsOpen">
+                <div class="settings-heading">
+                    <div>
+                        <div class="eyebrow">DISPLAY OPTIONS</div>
+                        <h2>表示項目</h2>
+                    </div>
+                    <button class="close-button" type="button" aria-label="設定を閉じる" @click="settingsOpen = false">×</button>
+                </div>
+                <div class="settings-groups">
+                    <div class="settings-group">
+                        <h3>艦別成績</h3>
+                        <label class="setting-toggle" v-for="column in columns" v-if="column.group === 'ship'" :key="column.key">
+                            <input type="checkbox" v-model="settings[column.key]" @change="saveSettings">
+                            <span class="toggle-track"><span></span></span>
+                            <span>{{ column.label }}</span>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h3>プレイヤー成績</h3>
+                        <label class="setting-toggle" v-for="column in columns" v-if="column.group === 'total'" :key="column.key">
+                            <input type="checkbox" v-model="settings[column.key]" @change="saveSettings">
+                            <span class="toggle-track"><span></span></span>
+                            <span>{{ column.label }}</span>
+                        </label>
+                    </div>
+                    <div class="settings-group theme-group">
+                        <h3>テーマ</h3>
+                        <label class="setting-toggle">
+                            <input type="checkbox" v-model="settings.darkTheme" @change="saveSettings">
+                            <span class="toggle-track"><span></span></span>
+                            <span>ダークテーマ</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <div class="error-banner" v-if="errorMessage">
+                <span class="error-mark">!</span>
+                <span>{{ errorMessage }}</span>
+                <button type="button" aria-label="閉じる" @click="errorMessage = ''">×</button>
+            </div>
+
+            <section class="waiting-panel" v-if="!isBattle">
+                <div class="radar-mark"><span></span><i></i></div>
+                <p class="eyebrow">BATTLE STANDBY</p>
+                <h2>戦闘情報を待っています</h2>
+                <p>WoWSの試合が始まると、味方と敵の成績をここに表示します。</p>
+                <span class="waiting-foot">{{ connectionLabel }}</span>
+            </section>
+
+            <section class="teams-grid" v-if="isBattle">
+                <article class="team-panel team-friendly">
+                    <header class="team-header">
+                        <div class="team-title">
+                            <span class="team-symbol">A</span>
+                            <div>
+                                <span class="team-kicker">YOUR FLEET</span>
+                                <h2>味方</h2>
+                            </div>
+                        </div>
+                        <div class="team-stat">
+                            <span>平均勝率</span>
+                            <strong>{{ averageWinRate(allies) }}</strong>
+                        </div>
+                    </header>
+                    <div class="table-scroll">
+                        <table class="fleet-table">
+                            <thead>
+                                <tr>
+                                    <th class="clan-col">CLAN</th>
+                                    <th class="player-col">PLAYER</th>
+                                    <th class="tier-col">T</th>
+                                    <th class="nation-col">国</th>
+                                    <th class="type-col"></th>
+                                    <th class="ship-col">SHIP</th>
+                                    <th class="win-col total-win-col">WR</th>
+                                    <th v-for="column in columns" v-if="settings[column.key]" :key="column.key" :class="column.group + '-metric-col'">{{ column.short }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in allies" :key="row.vehicle.id" :class="{ 'row-pending': !row.loaded }" :title="row.error">
+                                    <td class="clan-cell">{{ row.player && row.player.clantag ? '[' + row.player.clantag + ']' : '—' }}</td>
+                                    <td class="player-cell">{{ row.vehicle.name }}</td>
+                                    <td class="tier-cell">{{ row.ship ? row.ship.tier : '·' }}</td>
+                                    <td class="nation-cell">{{ nationLabel(row.ship ? row.ship.nation : '') }}</td>
+                                    <td class="type-cell">{{ typeLabel(row.ship ? row.ship.type : '') }}</td>
+                                    <td class="ship-cell">{{ row.ship ? row.ship.name : (row.loaded ? '取得失敗' : '読込中') }}</td>
+                                    <td class="win-cell" :class="winClass(row.player && row.player.totalwr)">{{ playerWinRate(row) }}</td>
+                                    <td v-for="column in columns" v-if="settings[column.key]" :key="column.key" class="metric-cell" :class="metricClass(row, column.key)">{{ cellValue(row, column.key) }}</td>
+                                </tr>
+                                <tr v-if="!allies.length"><td class="empty-row" colspan="24">味方データがありません</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <footer class="team-footer">
+                        <span><i class="legend-dot loaded-dot"></i>取得済み {{ loadedCount(allies) }}</span>
+                        <span><i class="legend-dot pending-dot"></i>取得中 {{ allies.length - loadedCount(allies) }}</span>
+                    </footer>
+                </article>
+
+                <article class="team-panel team-enemy">
+                    <header class="team-header">
+                        <div class="team-title">
+                            <span class="team-symbol">E</span>
+                            <div>
+                                <span class="team-kicker">OPPOSING FLEET</span>
+                                <h2>敵</h2>
+                            </div>
+                        </div>
+                        <div class="team-stat">
+                            <span>平均勝率</span>
+                            <strong>{{ averageWinRate(enemies) }}</strong>
+                        </div>
+                    </header>
+                    <div class="table-scroll">
+                        <table class="fleet-table">
+                            <thead>
+                                <tr>
+                                    <th class="clan-col">CLAN</th>
+                                    <th class="player-col">PLAYER</th>
+                                    <th class="tier-col">T</th>
+                                    <th class="nation-col">国</th>
+                                    <th class="type-col"></th>
+                                    <th class="ship-col">SHIP</th>
+                                    <th class="win-col total-win-col">WR</th>
+                                    <th v-for="column in columns" v-if="settings[column.key]" :key="column.key" :class="column.group + '-metric-col'">{{ column.short }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in enemies" :key="row.vehicle.id" :class="{ 'row-pending': !row.loaded }" :title="row.error">
+                                    <td class="clan-cell">{{ row.player && row.player.clantag ? '[' + row.player.clantag + ']' : '—' }}</td>
+                                    <td class="player-cell">{{ row.vehicle.name }}</td>
+                                    <td class="tier-cell">{{ row.ship ? row.ship.tier : '·' }}</td>
+                                    <td class="nation-cell">{{ nationLabel(row.ship ? row.ship.nation : '') }}</td>
+                                    <td class="type-cell">{{ typeLabel(row.ship ? row.ship.type : '') }}</td>
+                                    <td class="ship-cell">{{ row.ship ? row.ship.name : (row.loaded ? '取得失敗' : '読込中') }}</td>
+                                    <td class="win-cell" :class="winClass(row.player && row.player.totalwr)">{{ playerWinRate(row) }}</td>
+                                    <td v-for="column in columns" v-if="settings[column.key]" :key="column.key" class="metric-cell" :class="metricClass(row, column.key)">{{ cellValue(row, column.key) }}</td>
+                                </tr>
+                                <tr v-if="!enemies.length"><td class="empty-row" colspan="24">敵データがありません</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <footer class="team-footer">
+                        <span><i class="legend-dot loaded-dot"></i>取得済み {{ loadedCount(enemies) }}</span>
+                        <span><i class="legend-dot pending-dot"></i>取得中 {{ enemies.length - loadedCount(enemies) }}</span>
+                    </footer>
+                </article>
+            </section>
+        </main>
+        <footer class="app-footer">
+            <span>XVM SHIAN <b>·</b> LOCAL BATTLE DASHBOARD</span>
+            <span>最終確認 {{ lastUpdated || '—' }}</span>
+        </footer>
+    </div>
+    <script src="js/xvm-dashboard.js"></script>
+</body>
+</html>

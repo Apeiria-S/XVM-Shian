@@ -1,0 +1,19 @@
+{
+  "shipWr": true,
+  "shipBattles": true,
+  "shipDmg": true,
+  "shipKill": true,
+  "shipSurvive": true,
+  "shipKd": true,
+  "shipGun": true,
+  "shipTorp": true,
+  "shipAa": true,
+  "ttlBattles": true,
+  "ttlDmg": true,
+  "ttlKill": true,
+  "ttlKd": true,
+  "soloWr": true,
+  "soloRatio": true,
+  "divWr": true,
+  "darkTheme": true
+}
