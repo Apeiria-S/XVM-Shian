@@ -331,6 +331,7 @@ button {
 
 .settings-group {
     display: grid;
+    align-content: start;
     grid-template-columns: repeat(3, minmax(110px, 1fr));
     gap: 10px 15px;
 }
