@@ -11,6 +11,11 @@
 
 `WOWSPATH`は`replays`フォルダを含むWoWSのインストール先を指定してください。試合中に`replays/tempArenaInfo.json`が利用可能になると、味方・敵の情報を読み込みます。
 
+## WG API KEYの取得方法
+1. [My Applications | Developer Room](https://developers.wargaming.net/applications/)にアクセスし、対象リージョン（サーバー）のWargaming.netアカウントでログインする。
+2. 初回は利用規約の案内が出たら内容を確認して同意する。
+3. アプリ追加画面で名前を入力し、Mobileを選ぶ。
+4. 作成されたカードに表示される ID: の後ろの文字列をコピーして使う。
 
 
 以下原文
