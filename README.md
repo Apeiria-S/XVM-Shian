@@ -9,7 +9,7 @@
 3. もう一度`run-xvm.bat`を実行します。
 4. サーバー起動後、設定されたポートでブラウザが自動的に開きます。
 
-`WOWSPATH`は`replays`フォルダを含むWoWSのインストール先を指定してください。試合中に`replays/tempArenaInfo.json`が利用可能になると、味方・敵の情報を読み込みます。
+試合中に`tempArenaInfo.json`が利用可能になると、味方・敵の情報を読み込みます。`REPLAYSPATH`にはこのファイルが保存される`replays`フォルダのパスを指定できます。空欄の場合は、従来どおり`WOWSPATH\replays`を使用します。
 
 ## WG API KEYの取得方法
 1. [My Applications | Developer Room](https://developers.wargaming.net/applications/)にアクセスし、対象リージョン（サーバー）のWargaming.netアカウントでログインする。

@@ -7,9 +7,11 @@ var express = require("express");
 var bodyParser = require('body-parser');
 
 var fs = require("fs");
+var path = require("path");
 var request = require('request');
 
 var app = express();
+var replayPath = process.env.REPLAYSPATH || (wowspath ? path.join(wowspath, "replays") : null);
 
 app.use(bodyParser.urlencoded({
     extended: true
@@ -227,7 +229,7 @@ app.get("/api/arena", function (req, res, next) {
     // var jsonfile = "sampleData/newCoop.json";
     // var jsonfile = "sampleData/senarioSample.json";
     // var jsonfile = "sampleData/ErrortempArenaInfo.json";
-    var jsonfile = wowspath + "/replays/tempArenaInfo.json";
+    var jsonfile = replayPath ? path.join(replayPath, "tempArenaInfo.json") : "";
     // console.log(jsonfile);
 
     var arenajson = {};

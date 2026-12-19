@@ -171,7 +171,7 @@
                     })
                     .catch(function (error) {
                         self.connected = false;
-                        self.errorMessage = "試合情報APIに接続できません。サーバーとWOWSPATHを確認してください。";
+                        self.errorMessage = "試合情報APIに接続できません。サーバーとリプレイ保存先を確認してください。";
                         console.error("Arena polling failed:", error);
                     })
                     .finally(function () {
