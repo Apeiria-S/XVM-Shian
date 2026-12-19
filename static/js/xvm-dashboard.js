@@ -7,6 +7,7 @@
             demoMode: demoMode,
             settingsOpen: false,
             isBattle: false,
+            inBattle: false,
             connected: false,
             loading: false,
             pollingNow: false,
@@ -38,7 +39,8 @@
                 soloWr: true,
                 soloRatio: true,
                 divWr: true,
-                darkTheme: false
+                darkTheme: false,
+                retainLastBattle: false
             },
             columns: [
                 { key: "shipWr", label: "艦勝率", short: "艦WR", group: "ship" },
@@ -62,7 +64,7 @@
         computed: {
             connectionLabel: function () {
                 if (!this.connected) return this.errorMessage ? "接続エラー" : "接続中";
-                if (!this.isBattle) return "港で待機中";
+                if (!this.inBattle) return "港で待機中";
                 return this.loading ? "戦闘データ取得中" : "戦闘情報取得済み";
             },
             connectionClass: function () {
@@ -122,6 +124,9 @@
             },
             saveSettings: function () {
                 var self = this;
+                if (!this.settings.retainLastBattle && !this.inBattle && this.isBattle) {
+                    this.clearBattleDisplay();
+                }
                 axios.put("/api/settings", this.settings)
                     .catch(function (error) {
                         self.errorMessage = "表示設定を保存できませんでした。";
@@ -153,15 +158,16 @@
                         self.lastUpdated = new Date().toLocaleTimeString("ja-JP");
 
                         if (!arena || arena.matchGroup === "notInBattle" || !arena.vehicles) {
-                            self.isBattle = false;
-                            self.battle = null;
+                            self.inBattle = false;
                             self.battleKey = "";
-                            self.allies = [];
-                            self.enemies = [];
                             self.loading = false;
+                            if (!self.settings.retainLastBattle) {
+                                self.clearBattleDisplay();
+                            }
                             return;
                         }
 
+                        self.inBattle = true;
                         self.battle = arena;
                         var key = arena.dateTime || JSON.stringify(arena.vehicles);
                         if (key !== self.battleKey) {
@@ -178,10 +184,22 @@
                         self.pollingNow = false;
                     });
             },
+            clearBattleDisplay: function () {
+                this.isBattle = false;
+                this.battle = null;
+                this.battleKey = "";
+                this.allies = [];
+                this.enemies = [];
+                this.completed = 0;
+                this.totalRows = 0;
+                this.loadErrors = 0;
+                this.loading = false;
+            },
             loadArena: function (arena) {
                 var self = this;
                 this.battle = arena;
                 this.isBattle = true;
+                this.inBattle = true;
                 this.loading = true;
                 this.completed = 0;
                 this.loadErrors = 0;

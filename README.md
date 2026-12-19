@@ -11,6 +11,8 @@
 
 試合中に`tempArenaInfo.json`が利用可能になると、味方・敵の情報を読み込みます。`REPLAYSPATH`にはこのファイルが保存される`replays`フォルダのパスを指定できます。空欄の場合は、従来どおり`WOWSPATH\replays`を使用します。
 
+表示設定の「前回の戦闘情報を保持」を有効にすると、戦闘終了後も次の戦闘が始まるまで直前の結果を表示します。戦闘情報はアプリ終了時に破棄されます。
+
 ## WG API KEYの取得方法
 1. [My Applications | Developer Room](https://developers.wargaming.net/applications/)にアクセスし、対象リージョン（サーバー）のWargaming.netアカウントでログインする。
 2. 初回は利用規約の案内が出たら内容を確認して同意する。

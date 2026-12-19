@@ -15,5 +15,6 @@
   "soloWr": true,
   "soloRatio": true,
   "divWr": true,
-  "darkTheme": true
+  "darkTheme": true,
+  "retainLastBattle": true
 }

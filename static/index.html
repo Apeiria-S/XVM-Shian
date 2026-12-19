@@ -48,7 +48,7 @@
                 </div>
                 <div class="load-status" v-if="isBattle">
                     <div class="load-copy">
-                        <span>{{ loading ? 'プレイヤー情報を取得中' : '情報更新済み' }}</span>
+                        <span>{{ !inBattle ? '前回の戦闘データ' : (loading ? 'プレイヤー情報を取得中' : '情報更新済み') }}</span>
                         <span>{{ completed }}/{{ totalRows }} <em v-if="loadErrors">・失敗 {{ loadErrors }}</em></span>
                     </div>
                     <div class="progress-track">
@@ -89,6 +89,14 @@
                             <input type="checkbox" v-model="settings.darkTheme" @change="saveSettings">
                             <span class="toggle-track"><span></span></span>
                             <span>ダークテーマ</span>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h3>戦闘終了後</h3>
+                        <label class="setting-toggle">
+                            <input type="checkbox" v-model="settings.retainLastBattle" @change="saveSettings">
+                            <span class="toggle-track"><span></span></span>
+                            <span>前回の戦闘情報を保持</span>
                         </label>
                     </div>
                 </div>

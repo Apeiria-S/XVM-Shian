@@ -450,6 +450,9 @@ app.put("/api/settings", function (req, res, next) {
     settingJson.soloRatio = req.body.soloRatio;
     settingJson.divWr = req.body.divWr;
     settingJson.darkTheme = req.body.darkTheme;
+    if (typeof req.body.retainLastBattle === "boolean") {
+        settingJson.retainLastBattle = req.body.retainLastBattle;
+    }
 
     fs.writeFile(settingFile, JSON.stringify(settingJson, null, 2), function writeJSON(err) {
         if (err) return console.log(err);
